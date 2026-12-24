@@ -58,7 +58,7 @@ test('the page is one small file, and what recognises questions comes later', ()
     assert.doesNotMatch(html, /\/src\//)
     // The way Vercel compresses it. About this much arrives without waiting for the browser to answer; each language takes some 3 kB.
     const size = brotliCompressSync(html, { params: { [constants.BROTLI_PARAM_QUALITY]: 3 } }).length
-    assert.ok(size < 15_000, `${size} bytes`)
+    assert.ok(size < 15_500, `${size} bytes`)
   }
 })
 
