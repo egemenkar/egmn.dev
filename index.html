@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#0A0E14" />
+    <meta name="color-scheme" content="dark" />
+    {{head}}
+    <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <noscript><style>.typing, .dock { display: none !important } noscript { display: contents }</style></noscript>
+  </head>
+  <body>
+    <header class="top">
+      <div class="column">
+        <a id="me" href="{{profilePath}}" title="{{profile}}">
+          <img class="avatar" src="/images/avatar.webp" alt="" width="40" height="40" />
+          <div class="who">
+            <h1>{{name}}</h1>
+            <p id="status">{{status}}</p>
+          </div>
+        </a>
+        {{languages}}
+      </div>
+    </header>
+
+    <main>
+      <div class="column" id="thread" role="log" aria-label="{{thread}}">
+        {{typing}}
+        <noscript>{{transcript}}</noscript>
+      </div>
+      <div class="column" id="choices" role="group"></div>
+    </main>
+
+    <div class="dock">
+      <form class="column" id="composer" novalidate>
+        <div id="agreement" hidden>
+          <label><input id="agree" type="checkbox" /><span id="consent">{{consent}}</span></label>
+        </div>
+        <p id="hint" aria-live="polite"></p>
+        <div class="field">
+          <textarea id="message" rows="1" autocomplete="off" maxlength="2000" enterkeyhint="send" aria-label="{{message}}" placeholder="{{message}}"></textarea>
+          <input id="address" type="email" maxlength="254" autocomplete="email" inputmode="email" enterkeyhint="send" autocapitalize="off" spellcheck="false" aria-label="{{address}}" aria-describedby="hint" placeholder="{{addressExample}}" hidden />
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <button type="submit" aria-label="{{send}}" disabled>
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 16.5V4M4.5 9.5 10 4l5.5 5.5" /></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+    <script type="module" src="/src/chat.ts"></script>
+  </body>
+</html>

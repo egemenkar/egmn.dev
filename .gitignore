@@ -1,10 +1,7 @@
-# Nuxt dev/build outputs
-.output
-.data
-.nuxt
-.nitro
-.cache
+# Build outputs
 dist
+.ssr
+.vercel
 
 # Node dependencies
 node_modules
@@ -22,3 +19,6 @@ logs
 .env
 .env.*
 !.env.example
+
+# What must not be on the site, see content/egmn.test.mjs
+content/left-out.txt

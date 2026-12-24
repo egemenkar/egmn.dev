@@ -1,104 +1,128 @@
-// Regenerates the Open Graph card and raster favicons from data/profile.ts.
-// Run with `npm run images` after changing the name or headline; outputs are committed to public/.
-// Requires a local Chrome/Chromium (set CHROME_PATH to override the macOS default).
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+// Regenerates the avatar, the icons and the pictures for shared links. Run `npm run build` first, then `npm run images`,
+// after changing the picture, the mark, the name, the job or the first message. Outputs are committed to public/.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { person, site } from '../data/profile.ts'
-import { pixelLayout, pixelSvg } from '../utils/pixel-font.ts'
+import { preview } from 'vite'
+import { hello } from '../content/chat.ts'
+import { photo } from '../content/photo.ts'
+import { site } from '../content/site.ts'
+import { base, langs } from '../src/config.ts'
+import { cardFile, escape, status } from '../src/render.ts'
+import { wait, withPage } from './chrome.mjs'
 
-const root = resolve(import.meta.dirname, '..')
-const publicDir = join(root, 'public')
-const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-const work = mkdtempSync(join(tmpdir(), 'egmn-images-'))
+const publicDir = resolve(import.meta.dirname, '..', 'public')
+const save = (file, data) => writeFileSync(join(publicDir, file), data)
 
-const font = file => pathToFileURL(join(publicDir, 'fonts', file)).href
-const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+// The mark is drawn once, in content/mark.svg. Phones cut the corners of an icon themselves, so there the colour of its first
+// shape fills the whole square.
+const drawing = readFileSync(resolve(import.meta.dirname, '..', 'content', 'mark.svg'), 'utf8')
+const [, tile] = drawing.match(/fill="(#\w+)"/)
+const mark = square => (square ? drawing.replace(/(<svg[^>]*>)/, `$1<rect width="32" height="32" fill="${tile}"/>`) : drawing)
 
-function screenshot(html, width, height, out) {
-  const page = join(work, `${width}x${height}.html`)
-  writeFileSync(page, html)
-  execFileSync(chrome, [
-    '--headless=new',
-    '--disable-gpu',
-    '--hide-scrollbars',
-    '--force-device-scale-factor=1',
-    `--window-size=${width},${height}`,
-    '--virtual-time-budget=2000',
-    `--screenshot=${out}`,
-    pathToFileURL(page).href,
-  ], { stdio: 'ignore' })
+save('favicon.svg', drawing)
+
+const icons = [
+  ['apple-touch-icon.png', 180, true],
+  ['android-chrome-192x192.png', 192],
+  ['android-chrome-512x512.png', 512],
+  ['favicon-32x32.png', 32],
+  ['favicon-16x16.png', 16],
+]
+
+const server = await preview({ preview: { port: 4179, strictPort: true }, logLevel: 'error' })
+try {
+  await withPage(async ({ send, evaluate, size, screenshot }) => {
+    // The face from the profile picture: small for the top of the chat, larger for the profile. Without one, the initials.
+    const picture = photo.file && readFileSync(resolve(import.meta.dirname, '..', 'content', photo.file)).toString('base64')
+    const [first, ...others] = site.name.split(/\s+/)
+    const initials = [first, others.at(-1)].map(word => word?.[0] ?? '').join('')
+    await send('Page.navigate', { url: `http://localhost:4179${base}` })
+    await wait(800)
+    mkdirSync(join(publicDir, 'images'), { recursive: true })
+    for (const [name, size] of [['avatar', 120], ['portrait', 290]]) {
+      const face = await evaluate(`(async () => {
+        const canvas = Object.assign(document.createElement('canvas'), { width: ${size}, height: ${size} })
+        const context = canvas.getContext('2d')
+        ${picture
+          ? `const image = Object.assign(new Image(), { src: 'data:image/*;base64,${picture}' })
+        await image.decode()
+        const side = ${photo.size} || Math.min(image.naturalWidth, image.naturalHeight)
+        context.drawImage(image, ${photo.x}, ${photo.y}, side, side, 0, 0, ${size}, ${size})`
+          : `context.fillStyle = '#29323f'
+        context.fillRect(0, 0, ${size}, ${size})
+        context.fillStyle = '#e8edf2'
+        context.font = '600 ${size * 0.4}px ' + getComputedStyle(document.body).fontFamily
+        context.textAlign = 'center'
+        const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = context.measureText(${JSON.stringify(initials)})
+        context.fillText(${JSON.stringify(initials)}, ${size / 2}, (${size} + up - down) / 2)`}
+        return canvas.toDataURL('image/webp', 0.82).split(',')[1]
+      })()`)
+      save(`images/${name}.webp`, Buffer.from(face, 'base64'))
+    }
+
+    // The picture for shared links, one for each language. Most apps show it as small as a stamp and some cut out the
+    // square in the middle, so there is little on it, large and centred.
+    await size(1200, 630)
+    const face = readFileSync(join(publicDir, 'images', 'portrait.webp')).toString('base64')
+    for (const lang of langs) {
+      await send('Page.navigate', { url: `http://localhost:4179${base}` })
+      await wait(1200)
+      await evaluate(`(async () => {
+        document.body.innerHTML = ${JSON.stringify(`<style>
+          body { display: grid; place-content: center; justify-items: center; height: 100vh; padding: 0; background: radial-gradient(60rem 32rem at 50% 50%, #0a0e14 35%, transparent), url('${base}images/doodles.svg') 50% 50% / 609px; }
+          .face { display: flex; align-items: flex-end; gap: 22px; }
+          .face img { width: 236px; height: 236px; border-radius: 50%; }
+          .face p { margin-bottom: 26px; padding: 22px 38px; border-radius: 48px 48px 48px 12px; background: var(--blue); color: #fff; font-size: 62px; line-height: 1.2; white-space: nowrap; }
+          h1 { margin-top: 34px; font-size: 100px; font-weight: 650; line-height: 1.1; letter-spacing: -0.045em; white-space: nowrap; }
+          .job { margin-top: 8px; color: var(--soft); font-size: 44px; line-height: 1.3; white-space: nowrap; }
+        </style>
+        <div class="face"><img src="data:image/webp;base64,${face}" alt=""><p>${escape(hello[lang])}</p></div><h1>${escape(site.name)}</h1><p class="job">${status(lang)}</p>`)}
+        await Promise.all([document.fonts.ready, document.querySelector('img').decode()])
+        // Long names and jobs get smaller instead of leaving the picture.
+        for (const line of document.querySelectorAll('h1, .job')) {
+          const wide = line.getBoundingClientRect().width
+          if (wide > 1080) line.style.fontSize = parseFloat(getComputedStyle(line).fontSize) * 1080 / wide + 'px'
+        }
+      })()`)
+      await wait(300)
+      save(cardFile(lang), await screenshot())
+    }
+
+    await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } })
+    const small = []
+    for (const [file, side, square] of icons) {
+      await size(side, side)
+      const svg = Buffer.from(mark(square)).toString('base64')
+      await send('Page.navigate', { url: `data:text/html,<body style="margin:0"><img style="display:block;width:100vw" src="data:image/svg+xml;base64,${svg}">` })
+      await wait(150)
+      const png = await screenshot()
+      save(file, png)
+      if (side <= 32) small.unshift({ side, png })
+    }
+    save('favicon.ico', ico(small))
+  })
+}
+finally {
+  await server.close()
 }
 
-const fontFaces = `
-  @font-face { font-family: Mono; src: url(${font('jetbrains-mono-latin-wght-normal.woff2')}); font-weight: 100 800; }
-`
-
-const [headlineRole, headlineFocus] = person.headline.split(' | ')
-const banner = pixelSvg(person.name, { cell: 16, offset: 5, face: '#9cc3b4', shadow: '#3e5f55' })
-
-// Social card: the home page's terminal window, dark.
-const ogHtml = `<!doctype html><meta charset="utf-8"><style>${fontFaces}
-  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #0f100f; }
-  body { box-sizing: border-box; padding: 40px; font: 400 26px/1.5 Mono; color: #e4e3dc; }
-  .window { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 44px 56px; border: 2px solid #2c2f2b; border-radius: 18px; background: #161816; }
-  .welcome { align-self: flex-start; margin: 0 0 44px; padding: 4px 18px; border: 2px solid #4f7a6c; border-radius: 10px; font-size: 24px; }
-  .welcome b { color: #9cc3b4; }
-  svg { display: block; width: 980px; height: auto; }
-  .role { margin: 40px 0 0; font-weight: 700; color: #9cc3b4; }
-  .muted { margin: 4px 0 0; color: #9a9d95; }
-</style>
-<div class="window">
-  <p class="welcome"><b>*</b> Welcome to <b>${new URL(site.url).host.replace(/^www\./, '')}</b></p>
-  ${banner}
-  <p class="role">${escape(headlineRole)} <span style="color:#9a9d95;font-weight:400">|</span> <span style="color:#e4e3dc;font-weight:400">${escape(headlineFocus)}</span></p>
-  <p class="muted">${escape(person.subline)} · ${escape(person.location)}</p>
-</div>`
-
-screenshot(ogHtml, 1200, 630, join(publicDir, 'og-image.png'))
-
-const iconSvg = pixelSvg('EK', { cell: 10, offset: 0, face: '#f7f5f0', shadow: 'none' })
-const iconHtml = size => `<!doctype html><meta charset="utf-8"><style>
-  html, body { margin: 0; width: ${size}px; height: ${size}px; overflow: hidden; background: #1f3a34; }
-  body { display: grid; place-items: center; }
-  svg { width: ${Math.round(size * 0.72)}px; height: auto; }
-</style>${iconSvg}`
-
-const icons = {
-  'apple-touch-icon.png': 180,
-  'android-chrome-192x192.png': 192,
-  'android-chrome-512x512.png': 512,
-  'favicon-32x32.png': 32,
-  'favicon-16x16.png': 16,
+/** An ICO file is a small directory in front of the PNGs. */
+function ico(images) {
+  const header = Buffer.alloc(6 + 16 * images.length)
+  header.writeUInt16LE(1, 2)
+  header.writeUInt16LE(images.length, 4)
+  let offset = header.length
+  images.forEach(({ side, png }, i) => {
+    const entry = 6 + 16 * i
+    header.writeUInt8(side, entry)
+    header.writeUInt8(side, entry + 1)
+    header.writeUInt16LE(1, entry + 4)
+    header.writeUInt16LE(32, entry + 6)
+    header.writeUInt32LE(png.length, entry + 8)
+    header.writeUInt32LE(offset, entry + 12)
+    offset += png.length
+  })
+  return Buffer.concat([header, ...images.map(({ png }) => png)])
 }
-for (const [file, size] of Object.entries(icons)) screenshot(iconHtml(size), size, size, join(publicDir, file))
 
-// favicon.ico: an ICO container holding the 16 and 32 px PNGs as-is.
-const entries = [16, 32].map(size => ({ size, data: readFileSync(join(publicDir, `favicon-${size}x${size}.png`)) }))
-const header = Buffer.alloc(6 + 16 * entries.length)
-header.writeUInt16LE(0, 0)
-header.writeUInt16LE(1, 2)
-header.writeUInt16LE(entries.length, 4)
-let offset = header.length
-entries.forEach(({ size, data }, i) => {
-  const base = 6 + 16 * i
-  header.writeUInt8(size, base)
-  header.writeUInt8(size, base + 1)
-  header.writeUInt16LE(1, base + 4)
-  header.writeUInt16LE(32, base + 6)
-  header.writeUInt32LE(data.length, base + 8)
-  header.writeUInt32LE(offset, base + 12)
-  offset += data.length
-})
-writeFileSync(join(publicDir, 'favicon.ico'), Buffer.concat([header, ...entries.map(({ data }) => data)]))
-
-// Vector favicon: the same pixel monogram centred on the accent square.
-const mark = pixelLayout('EK')
-const side = mark.columns + 4
-const pixels = mark.cells.map(({ x, y }) => `<rect x="${x + 2}" y="${y + (side - mark.rows) / 2}" width="1" height="1"/>`).join('')
-writeFileSync(join(publicDir, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}" shape-rendering="crispEdges"><title>Egemen Kar</title><rect width="${side}" height="${side}" rx="2" fill="#1f3a34"/><g fill="#f7f5f0">${pixels}</g></svg>\n`)
-
-rmSync(work, { recursive: true, force: true })
-console.log('Generated og-image.png, favicons and favicon.ico in public/')
+console.log(`Wrote the avatar, the icons and ${langs.map(cardFile).join(', ')} to public/`)
