@@ -25,8 +25,8 @@ export const profile: Profile = {
           title: 'Head of Frontend',
           from: '2025-02',
           what: {
-            en: 'Frontend architecture, performance and coding standards. I mentor and manage the frontend developers, and still write code myself.',
-            tr: 'Frontend mimarisi, performans ve kod standartları. Frontend geliştiricilerini yönetiyor, mentorluk yapıyorum. Kod yazmayı da bırakmadım.',
+            en: 'Frontend architecture, performance and coding standards. I mentor and manage the frontend developers, and write code alongside them.',
+            tr: 'Frontend mimarisi, performans ve kod standartları. Frontend geliştiricilerini yönetiyor, mentorluk yapıyorum. Ekiple birlikte kod da yazıyorum.',
           },
         },
         {

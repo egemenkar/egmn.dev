@@ -44,8 +44,8 @@ export const topics: Topic[] = [
         tr: 'The Despatch Company’de frontend’in başındayım, İngiltere’yle uzaktan çalışıyorum. [Helm](https://helmwms.com/)’i geliştiriyoruz. E-ticaret için sipariş ve depo yönetimi: siparişler, stok, toplama ve paketleme, kargo etiketleri, iadeler.',
       },
       {
-        en: 'My part is architecture, performance, the design system, testing and mentoring. I also run our AI-assisted coding workflows. And I still write code.',
-        tr: 'Bana düşen kısım mimari, performans, tasarım sistemi, test ve mentorluk. AI destekli kodlama akışlarını da ben yürütüyorum. Kod yazmayı da bırakmadım.',
+        en: 'My part is architecture, performance, the design system, testing and mentoring. We build AI-natively as a team, and I make sure our agentic workflows fit together, from the CLI to code review.',
+        tr: 'Bana düşen kısım mimari, performans, tasarım sistemi, test ve mentorluk. Ekipçe AI-native geliştiriyoruz. Ben de CLI’dan kod incelemesine, agent’larla yürüyen süreçlerin uyumlu gitmesini sağlıyorum.',
       },
     ],
   },
@@ -79,10 +79,11 @@ export const topics: Topic[] = [
       { en: 'Outside work, mostly small things:', tr: 'İş dışında daha çok ufak şeyler:' },
       {
         rows: [
+          { label: 'bubblefolio', note: { en: 'Open source, this site runs on it', tr: 'Açık kaynak, bu site onunla çalışıyor' }, href: 'https://egemenkar.github.io/bubblefolio/' },
           { label: { en: 'On My Way', tr: 'Yoldayım Aşkım' }, note: { en: 'Istanbul-themed web game and iOS app', tr: 'İstanbul temalı web oyunu ve iOS uygulaması' }, href: { en: 'https://yoldayimaskim.space.fast/en/', tr: 'https://yoldayimaskim.space.fast/' } },
-          { label: 'RosterShift', note: { en: 'iOS app', tr: 'iOS uygulaması' }, href: 'https://apps.apple.com/app/id6759160894' },
-          { label: 'FlickMark', note: { en: 'iOS app', tr: 'iOS uygulaması' }, href: 'https://apps.apple.com/app/id6747580843' },
-          { label: 'Focus Fomo Fast', note: { en: 'iOS app', tr: 'iOS uygulaması' }, href: 'https://apps.apple.com/app/id6796708049' },
+          { label: 'RosterShift', note: { en: 'Shift planning, iOS', tr: 'Vardiya planlama, iOS' }, href: 'https://apps.apple.com/app/id6759160894' },
+          { label: 'FlickMark', note: { en: 'Movie watchlist, iOS', tr: 'Film izleme listesi, iOS' }, href: 'https://apps.apple.com/app/id6747580843' },
+          { label: 'Focus Fomo Fast', note: { en: 'App blocker, iOS', tr: 'Uygulama kilidi, iOS' }, href: 'https://apps.apple.com/app/id6796708049' },
           { label: { en: 'Legal RAG', tr: 'Hukukta RAG' }, note: { en: 'Ongoing / Lab, nothing to demo yet', tr: 'Devam ediyor / Lab, henüz demo yok' } },
         ],
       },

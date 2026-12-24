@@ -57,7 +57,7 @@ test('links are the published ones', () => {
   assert.deepEqual(site.links.map(({ href }) => href), ['https://linkedin.com/in/egemen-kar', 'https://github.com/egemenkar', 'https://x.com/egmndev'])
   const { rows } = chat.topics.find(({ id }) => id === 'projects').answer.find(bubble => 'rows' in bubble)
   assert.deepEqual(rows.map(({ href }) => href?.tr ?? href), [
-    'https://yoldayimaskim.space.fast/', 'https://apps.apple.com/app/id6759160894', 'https://apps.apple.com/app/id6747580843', 'https://apps.apple.com/app/id6796708049', undefined,
+    'https://egemenkar.github.io/bubblefolio/', 'https://yoldayimaskim.space.fast/', 'https://apps.apple.com/app/id6759160894', 'https://apps.apple.com/app/id6747580843', 'https://apps.apple.com/app/id6796708049', undefined,
   ])
 })
 
