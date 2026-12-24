@@ -1,4 +1,6 @@
-// @ts-check
-import withNuxt from './.nuxt/eslint.config.mjs'
+import tseslint from 'typescript-eslint'
 
-export default withNuxt()
+export default tseslint.config(
+  { ignores: ['**/dist', 'node_modules'] },
+  ...tseslint.configs.recommended,
+)
