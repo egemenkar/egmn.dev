@@ -83,6 +83,7 @@ export const topics: Topic[] = [
           { label: 'RosterShift', note: { en: 'iOS app', tr: 'iOS uygulaması' }, href: 'https://apps.apple.com/app/id6759160894' },
           { label: 'FlickMark', note: { en: 'iOS app', tr: 'iOS uygulaması' }, href: 'https://apps.apple.com/app/id6747580843' },
           { label: 'Focus Fomo Fast', note: { en: 'iOS app', tr: 'iOS uygulaması' }, href: 'https://apps.apple.com/app/id6796708049' },
+          { label: 'bubblefolio', note: { en: 'Open source template, this site is made with it', tr: 'Açık kaynak şablon, bu site onunla yapıldı' }, href: 'https://egemenkar.github.io/bubblefolio/' },
           { label: { en: 'Legal RAG', tr: 'Hukukta RAG' }, note: { en: 'Ongoing / Lab, nothing to demo yet', tr: 'Devam ediyor / Lab, henüz demo yok' } },
         ],
       },
